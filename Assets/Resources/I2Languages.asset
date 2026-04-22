@@ -1,0 +1,427 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0b0c553be8edd4682e9180fdd13e37, type: 3}
+  m_Name: I2Languages
+  m_EditorClassIdentifier: 
+  mSource:
+    UserAgreesToHaveItOnTheScene: 0
+    UserAgreesToHaveItInsideThePluginsFolder: 0
+    GoogleLiveSyncIsUptoDate: 1
+    mTerms:
+    - Term: UI/MainMenu/PlayButton
+      TermType: 0
+      Description: 
+      Languages:
+      - Play
+      - Jugar
+      - "\u0E40\u0E25\u0E48\u0E19"
+      - Main
+      - Jogar
+      - Main
+      - "\uD50C\uB808\uC774"
+      - "\u5F00\u59CB"
+      - Maglaro
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Play Button
+      TermType: 0
+      Description: 
+      Languages:
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: UI/MainMenu/Battle Mode
+      TermType: 0
+      Description: 
+      Languages:
+      - Battle Mode
+      - Modo Batalla
+      - "\u0E42\u0E2B\u0E21\u0E14\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49"
+      - ' Mode Pertempuran'
+      - Modo Batalha
+      - Pertempuran
+      - "\uB300\uC804 \uBAA8\uB4DC"
+      - "\u5BF9\u6218\u6A21\u5F0F"
+      - Battle Mode
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Battle Mode Text
+      TermType: 0
+      Description: 
+      Languages:
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: COMPLETED
+      TermType: 0
+      Description: 
+      Languages:
+      - COMPLETED
+      - COMPLETADO
+      - "\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E2A\u0E34\u0E49\u0E19"
+      - SELESAI
+      - "CONCLU\xCDDO"
+      - SELESAI
+      - "\uC644\uB8CC"
+      - "\u5DF2\u5B8C\u6210"
+      - TAPOS NA
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Continue Text
+      TermType: 0
+      Description: 
+      Languages:
+      - 10 WLD to revive?
+      - "\xBFUsar 10 WLD para revivir?"
+      - "\u0E43\u0E0A\u0E49 10 WLD \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E04\u0E37\u0E19\u0E0A\u0E35\u0E1E?"
+      - 10 WLD untuk hidup kembali?
+      - 10 WLD para reviver?
+      - 10 WLD untuk hidup semula?
+      - "10 WLD\uB85C \uBD80\uD65C\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+      - "10 WLD \u590D\u6D3B?"
+      - 10 WLD para mabuhay muli?
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: GetText
+      TermType: 0
+      Description: 
+      Languages:
+      - NEXT LEVEL
+      - SIGUIENTE NIVEL
+      - "\u0E14\u0E48\u0E32\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B"
+      - LEVEL BERIKUTNYA
+      - "PR\xD3XIMO N\xCDVEL"
+      - TAHAP SETERUSNYA
+      - "\uB2E4\uC74C \uB808\uBCA8"
+      - "\u4E0B\u4E00\u5173"
+      - SUSUNOD NA LEVEL
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Level Failed Text
+      TermType: 0
+      Description: 
+      Languages:
+      - LEVEL FAILED
+      - NIVEL FALLIDO
+      - "\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E14\u0E48\u0E32\u0E19"
+      - LEVEL GAGAL
+      - "N\xCDVEL FALHOU"
+      - TAHAP GAGAL
+      - "\uB808\uBCA8 \uC2E4\uD328"
+      - "\u95D6\u95DC\u5931\u6557"
+      - BIGO SA LEVEL
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Level Text 1
+      TermType: 0
+      Description: 
+      Languages:
+      - LEVEL 1
+      - NIVEL 1
+      - "\u0E14\u0E48\u0E32\u0E19 1"
+      - LEVEL 1
+      - "N\xCDVEL 1"
+      - TAHAP 1
+      - "\uB808\uBCA8 1"
+      - "\u7B2C1\u5173"
+      - LEVEL 1
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: LevelText
+      TermType: 0
+      Description: 
+      Languages:
+      - LEVEL
+      - NIVEL
+      - "\u0E14\u0E48\u0E32\u0E19"
+      - LEVEL
+      - "N\xCDVEL"
+      - TAHAP
+      - "\uB808\uBCA8"
+      - "\u5173\u5361"
+      - Filipino
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: No Thanks Text
+      TermType: 0
+      Description: 
+      Languages:
+      - NO, THANKS
+      - NO, GRACIAS
+      - "\u0E44\u0E21\u0E48\u0E25\u0E48\u0E30 \u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13"
+      - TIDAK, TERIMA KASIH
+      - "N\xC3O, OBRIGADO"
+      - TIDAK, TERIMA KASIH
+      - "\uC544\uB2C8\uC694, \uAD1C\uCC2E\uC2B5\uB2C8\uB2E4"
+      - "\u4E0D\u4E86\uFF0C\u8C22\u8C22"
+      - HUWAG NA, SALAMAT
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Not Now Text
+      TermType: 0
+      Description: 
+      Languages:
+      - Not now
+      - Ahora no
+      - "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"
+      - Jangan sekarang
+      - "Agora n\xE3o"
+      - Bukan sekarang
+      - "\uC9C0\uAE08\uC740 \uC544\uB2C8\uC694"
+      - "\u6682\u65F6\u4E0D\u8981"
+      - Huwag muna ngayon
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Price Text
+      TermType: 0
+      Description: 
+      Languages:
+      - BUY
+      - COMPRAR
+      - "\u0E0B\u0E37\u0E49\u0E2D"
+      - BELI
+      - COMPRAR
+      - BELI
+      - "\uAD6C\uB9E4"
+      - "\u8D2D\u4E70"
+      - BUMILI
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Sound
+      TermType: 0
+      Description: 
+      Languages:
+      - Sound
+      - Sonido
+      - "\u0E40\u0E2A\u0E35\u0E22\u0E07"
+      - Suara
+      - Som
+      - Bunyi
+      - "\uC0AC\uC6B4\uB4DC"
+      - "\u58F0\u97F3"
+      - Tunog
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Starter Pack Text
+      TermType: 0
+      Description: 
+      Languages:
+      - STARTER PACK
+      - PAQUETE DE INICIO
+      - "\u0E41\u0E1E\u0E47\u0E01\u0E40\u0E01\u0E08\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19"
+      - PAKET PEMULA
+      - PACOTE INICIANTE
+      - PEK PERMULAAN
+      - "\uC2A4\uD0C0\uD130 \uD329"
+      - "\u65B0\u624B\u5305"
+      - STARTER PACK
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Store Header Text
+      TermType: 0
+      Description: 
+      Languages:
+      - STORE
+      - TIENDA
+      - "\u0E23\u0E49\u0E32\u0E19\u0E04\u0E49\u0E32"
+      - TOKO
+      - LOJA
+      - KEDAI
+      - "\uC0C1\uC810"
+      - "\u5546\u5E97"
+      - STORE
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Music
+      TermType: 0
+      Description: 
+      Languages:
+      - Music
+      - "M\xFAsica"
+      - "\u0E14\u0E19\u0E15\u0E23\u0E35"
+      - Musik
+      - "M\xFAsica"
+      - Muzik
+      - "\uC74C\uC545"
+      - "\u97F3\u4E50"
+      - Musika
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Vibration
+      TermType: 0
+      Description: 
+      Languages:
+      - Vibration
+      - "Vibraci\xF3n"
+      - "\u0E01\u0E32\u0E23\u0E2A\u0E31\u0E48\u0E19"
+      - Getaran
+      - "Vibra\xE7\xE3o"
+      - Getaran
+      - "\uC9C4\uB3D9"
+      - "\u632F\u52A8"
+      - Pag-vibrate
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Chest
+      TermType: 0
+      Description: 
+      Languages:
+      - Chest
+      - Cofre
+      - "\u0E2B\u0E35\u0E1A"
+      - Peti
+      - "Ba\xFA"
+      - Peti
+      - "\uC0C1\uC790"
+      - "\u5B9D\u7BB1"
+      - Baul
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Skin
+      TermType: 0
+      Description: 
+      Languages:
+      - Skin
+      - Skin
+      - "\u0E2A\u0E01\u0E34\u0E19"
+      - Skin
+      - Skin
+      - Skin
+      - "\uC2A4\uD0A8"
+      - "\u76AE\u80A4"
+      - Skin
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Restore Purchases
+      TermType: 0
+      Description: 
+      Languages:
+      - Restore Purchases
+      - Restaurar Compras
+      - "\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E01\u0E32\u0E23\u0E0B\u0E37\u0E49\u0E2D"
+      - Pulihkan Pembelian
+      - Restaurar Compras
+      - Pulihkan Pembelian
+      - "\uAD6C\uB9E4 \uB0B4\uC5ED \uBCF5\uC6D0"
+      - "\u6062\u590D\u8D2D\u4E70"
+      - Ibalik ang mga Binili
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Privacy
+      TermType: 0
+      Description: 
+      Languages:
+      - Privacy
+      - Privacidad
+      - "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27"
+      - Privasi
+      - Privacidade
+      - Privasi
+      - "\uAC1C\uC778\uC815\uBCF4 \uBCF4\uD638"
+      - "\u9690\u79C1"
+      - Pagkapribado
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Terms Of Use
+      TermType: 0
+      Description: 
+      Languages:
+      - Terms of Use
+      - "T\xE9rminos de Uso"
+      - "\u0E02\u0E49\u0E2D\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E01\u0E32\u0E23\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19"
+      - Ketentuan Penggunaan
+      - Termos de Uso
+      - Syarat Penggunaan
+      - "\uC774\uC6A9 \uC57D\uAD00"
+      - "\u4F7F\u7528\u6761\u6B3E"
+      - Mga Tuntunin ng Paggamit
+      Flags: 000000000000000000
+      Languages_Touch: []
+    - Term: Settings
+      TermType: 0
+      Description: 
+      Languages:
+      - Settings
+      - Ajustes
+      - "\u0E01\u0E32\u0E23\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32"
+      - Pengaturan
+      - "Configura\xE7\xF5es"
+      - Tetapan
+      - "\uC124\uC815"
+      - "\u8BBE\u7F6E"
+      - Mga Setting
+      Flags: 000000000000000000
+      Languages_Touch: []
+    CaseInsensitiveTerms: 0
+    OnMissingTranslation: 1
+    mTerm_AppName: 
+    mLanguages:
+    - Name: English
+      Code: en
+      Flags: 0
+    - Name: Spanish
+      Code: es
+      Flags: 0
+    - Name: Thai
+      Code: th
+      Flags: 0
+    - Name: Indonesian
+      Code: id
+      Flags: 0
+    - Name: Portuguese
+      Code: pt
+      Flags: 0
+    - Name: Malay
+      Code: ms
+      Flags: 0
+    - Name: Korean
+      Code: ko
+      Flags: 0
+    - Name: Chinese
+      Code: zh
+      Flags: 0
+    - Name: English (Republic of the Philippines)
+      Code: en-PH
+      Flags: 0
+    IgnoreDeviceLanguage: 0
+    _AllowUnloadingLanguages: 0
+    Google_WebServiceURL: 
+    Google_SpreadsheetKey: 
+    Google_SpreadsheetName: 
+    Google_LastUpdatedVersion: 
+    Google_Password: change_this
+    GoogleUpdateFrequency: 3
+    GoogleInEditorCheckFrequency: 2
+    GoogleUpdateSynchronization: 1
+    GoogleUpdateDelay: 0
+    Assets: []
+    Spreadsheet_LocalFileName: 
+    Spreadsheet_LocalCSVSeparator: ','
+    Spreadsheet_LocalCSVEncoding: utf-8
+    Spreadsheet_SpecializationAsRows: 1
+    Spreadsheet_SortRows: 1

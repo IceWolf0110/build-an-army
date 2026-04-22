@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfce8d3dd3448c7820fd4c01ccba4dd, type: 3}
+  m_Name: New Skill Container
+  m_EditorClassIdentifier: 
+  _availableSkillPrefabs:
+  - spawnRate: 70
+    skill: {fileID: 4405814247366018793, guid: f75af490642ede44d98e6e6881c5a387, type: 3}
+  - spawnRate: 20
+    skill: {fileID: 5756586058488771336, guid: d4cbc9ac5083da649a6b3f7361243d66, type: 3}
+  - spawnRate: 5
+    skill: {fileID: -986478629922472144, guid: 03b9e2b3bc3a5394aa5e719dc4b64862, type: 3}
+  - spawnRate: 5
+    skill: {fileID: 2317164238084342264, guid: 8b39eca4bfbcf7b40941df7a13c592a0, type: 3}

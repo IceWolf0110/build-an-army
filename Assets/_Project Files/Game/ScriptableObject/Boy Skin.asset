@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87438d571708a2744858cf0c1cd660ea, type: 3}
+  m_Name: Boy Skin
+  m_EditorClassIdentifier: 
+  id: db96b49a-3ee8-47fc-ae79-cf1ab7106b15
+  skinName: Boy
+  skinIcon: {fileID: 21300000, guid: 9b77a0ccc1d6a461c8570fcbd6ab49fa, type: 3}
+  skinPrefab: {fileID: 5888884259774588571, guid: bdf0e0a49dfab864cbda250655b889fe,
+    type: 3}
+  price:
+    currencyType: 0
+    amount: 150

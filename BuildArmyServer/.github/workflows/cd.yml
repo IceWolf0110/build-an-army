@@ -1,0 +1,195 @@
+name: CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+
+env:
+  NODE_VERSION: '18'
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging')
+    environment: staging
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Deploy to staging server
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.STAGING_HOST }}
+        username: ${{ secrets.STAGING_USER }}
+        key: ${{ secrets.STAGING_SSH_KEY }}
+        port: ${{ secrets.STAGING_PORT || 22 }}
+        script: |
+          # Navigate to application directory
+          cd /opt/baa-server
+          
+          # Pull latest changes
+          git pull origin main
+          
+          # Pull latest Docker image
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:main
+          
+          # Stop existing containers
+          docker-compose -f docker-compose.staging.yml down
+          
+          # Start new containers
+          docker-compose -f docker-compose.staging.yml up -d
+          
+          # Clean up old images
+          docker image prune -f
+          
+          # Health check
+          sleep 30
+          curl -f http://localhost:3103/api/health || exit 1
+
+    - name: Notify deployment status
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#deployments'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production')
+    environment: production
+    needs: []
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Create deployment tag
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        TAG=${GITHUB_REF#refs/tags/}
+        echo "DEPLOYMENT_TAG=$TAG" >> $GITHUB_ENV
+
+    - name: Deploy to production server
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        port: ${{ secrets.PRODUCTION_PORT || 22 }}
+        script: |
+          # Navigate to application directory
+          cd /opt/baa-server
+          
+          # Pull latest changes
+          git pull origin main
+          
+          # Determine image tag
+          if [ -n "${{ env.DEPLOYMENT_TAG }}" ]; then
+            IMAGE_TAG="${{ env.DEPLOYMENT_TAG }}"
+          else
+            IMAGE_TAG="latest"
+          fi
+          
+          # Pull latest Docker image
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:$IMAGE_TAG
+          
+          # Create backup of current deployment
+          docker-compose -f docker-compose.prod.yml down
+          docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:backup-$(date +%Y%m%d-%H%M%S) || true
+          
+          # Start new containers with zero-downtime deployment
+          docker-compose -f docker-compose.prod.yml up -d
+          
+          # Wait for health check
+          echo "Waiting for application to be healthy..."
+          for i in {1..30}; do
+            if curl -f http://localhost:3103/api/health; then
+              echo "Application is healthy!"
+              break
+            fi
+            echo "Attempt $i/30: Application not ready yet..."
+            sleep 10
+          done
+          
+          # Clean up old images (keep last 3 versions)
+          docker images ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} --format "table {{.Tag}}\t{{.CreatedAt}}" | \
+          tail -n +2 | sort -k2 -r | tail -n +4 | awk '{print $1}' | \
+          xargs -r docker rmi ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}: || true
+          
+          docker image prune -f
+
+    - name: Run post-deployment tests
+      run: |
+        # Wait a bit for the application to fully start
+        sleep 60
+        
+        # Run basic health checks
+        curl -f ${{ secrets.PRODUCTION_URL }}/api/health || exit 1
+        curl -f ${{ secrets.PRODUCTION_URL }}/api/server/info || exit 1
+        
+        echo "Post-deployment tests passed!"
+
+    - name: Notify deployment status
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#deployments'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+
+  rollback:
+    name: Rollback Deployment
+    runs-on: ubuntu-latest
+    if: failure() && github.event_name == 'workflow_dispatch'
+    environment: production
+    
+    steps:
+    - name: Rollback to previous version
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.PRODUCTION_HOST }}
+        username: ${{ secrets.PRODUCTION_USER }}
+        key: ${{ secrets.PRODUCTION_SSH_KEY }}
+        port: ${{ secrets.PRODUCTION_PORT || 22 }}
+        script: |
+          cd /opt/baa-server
+          
+          # Find the most recent backup
+          BACKUP_TAG=$(docker images ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} --format "table {{.Tag}}" | grep backup | head -1)
+          
+          if [ -n "$BACKUP_TAG" ]; then
+            echo "Rolling back to $BACKUP_TAG"
+            
+            # Stop current containers
+            docker-compose -f docker-compose.prod.yml down
+            
+            # Tag backup as latest
+            docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:$BACKUP_TAG ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            
+            # Start containers with backup image
+            docker-compose -f docker-compose.prod.yml up -d
+            
+            echo "Rollback completed"
+          else
+            echo "No backup found for rollback"
+            exit 1
+          fi

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+  <script src="https://cdn.socket.io/4.0.0/socket.io.js"></script>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <link rel="stylesheet" href="TemplateData/style.css">
+  #if SHOW_DIAGNOSTICS
+  <link rel="stylesheet" href="<<<TemplateData/diagnostics.css>>>">
+  <script src="<<<TemplateData/diagnostics.js>>>"></script>
+  #endif
+  <style>
+    #version-display {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      z-index: 1000;
+    }
+
+        /* Toast Notification Styles */
+    #toast-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transform: translateY(-20px) scale(0.9);
+      transition: all 0.3s ease-in-out;
+      max-width: 300px;
+      word-wrap: break-word;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.fade-out {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.9);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Version Display -->
+  <div id="version-display">Loading version...</div>
+  <!-- Load and display version & config -->
+  <script>
+    async function loadConfig() {
+      try {
+        const response = await fetch('StreamingAssets/config.json?v=' + Date.now()); // chống cache
+        const config = await response.json();
+
+        // Hiển thị version
+        const versionDisplay = document.getElementById('version-display');
+        versionDisplay.textContent = `Version: ${config.VERSION || "Unknown"}`;
+
+        // Nếu config bật debug thì mới load eruda
+        if (config.DEBUG_ERUDA) {
+          const s = document.createElement('script');
+          s.src = "https://cdn.jsdelivr.net/npm/eruda";
+          s.onload = () => eruda.init();
+          document.body.appendChild(s);
+          console.log("[Config] Eruda enabled by config.json");
+        } else {
+          console.log("[Config] Eruda disabled");
+        }
+
+        // Bạn cũng có thể bật/tắt các thứ khác từ config tại đây
+      } catch (error) {
+        console.error('Error loading config.json:', error);
+        const versionDisplay = document.getElementById('version-display');
+        versionDisplay.textContent = 'Version: Unknown';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadConfig);
+  </script>
+
+  <!-- Toast Notification Function -->
+    <script>
+      function showNoti(message, duration = 3000) {
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        
+        // Add to container
+        const container = document.getElementById('toast-container');
+        container.appendChild(toast);
+        
+        // Trigger show animation
+        setTimeout(() => {
+          toast.classList.add('show');
+        }, 10);
+        
+        // Auto remove after duration
+        setTimeout(() => {
+          toast.classList.add('fade-out');
+          setTimeout(() => {
+            if (container.contains(toast)) {
+              container.removeChild(toast);
+            }
+          }, 300); // Match CSS transition duration
+        }, duration);
+      }
+      
+      // Make function globally available
+      window.showNoti = showNoti;
+    </script>
+
+    <!-- Overlay Loading -->  
+<div id="loading-overlay" style="
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  background: black; z-index: 99999; display: flex; align-items: center; justify-content: center;
+">
+  <svg xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 540 960"
+       preserveAspectRatio="xMidYMid slice"
+       style="width:100%; height:100%; max-height:100vh; max-width:100vw; display:block;">
+    <defs>
+      <!-- Ảnh nền 9:16 -->
+      <pattern id="bg-img" patternUnits="userSpaceOnUse" width="540" height="960">
+        <image href="build an army.jpg" width="540" height="960" preserveAspectRatio="xMidYMid slice"/>
+      </pattern>
+
+      <!-- Font + animation -->
+      <style>
+        @font-face{
+          font-family: 'Fredoka One';
+          src: url('FredokaOne.ttf') format('truetype');
+          font-display: swap;
+        }
+        .txt { font-family: 'Fredoka One', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+
+        /* Chấm nháy tuần tự */
+        .dot { animation: blink 1.4s infinite; }
+        .d2  { animation-delay: .25s; }
+        .d3  { animation-delay: .5s; } /* dùng nếu muốn 3 chấm */
+        @keyframes blink { 0%,30% { opacity: 0; } 40%,100% { opacity: 1; } }
+      </style>
+    </defs>
+
+    <!-- Background -->
+    <rect width="540" height="960" fill="url(#bg-img)"/>
+
+    <!-- Loading + outline đen -->
+    <text x="270" y="480"
+          class="txt"
+          text-anchor="middle" dominant-baseline="middle"
+          font-size="64"
+          fill="#FFFFFF"
+          stroke="#000000" stroke-width="4" paint-order="stroke fill">
+      Loading<tspan class="dot">.</tspan><tspan class="dot d2">.</tspan>
+      <!-- Muốn 3 chấm thì thêm: <tspan class="dot d3">.</tspan> -->
+    </text>
+  </svg>
+
+    <!-- Custom Progress Bar -->
+  <div id="custom-progress-container" style="
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  ">
+    <div id="custom-progress-bar" style="
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50, #8BC34A);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+    "></div>
+  </div>
+  
+  <!-- Progress Percentage Text -->
+  <div id="progress-text" style="
+    position: absolute;
+    bottom: 170px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-family: 'Fredoka One', Arial, sans-serif;
+    font-size: 18px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    text-align: center;
+  ">0%</div>
+</div>
+
+
+
+
+  <div id="unity-container" class="unity-desktop">
+    <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-logo"></div>
+      <div id="unity-progress-bar-empty">
+        <div id="unity-progress-bar-full"></div>
+      </div>
+    </div>
+    <div id="unity-warning"> </div>
+    <div id="unity-footer">
+      <div id="unity-webgl-logo"></div>
+      <div id="unity-fullscreen-button"></div>
+      #if SHOW_DIAGNOSTICS
+      <img id="diagnostics-icon" src="TemplateData/webmemd-icon.png">
+      #endif
+      <div id="unity-build-title">{{{ PRODUCT_NAME }}}</div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Worldcoin MiniKit -->
+  <script type="module">
+    import { MiniKit } from 'https://cdn.jsdelivr.net/npm/@worldcoin/minikit-js@1.9.6/+esm';
+    MiniKit.install();
+    if (!MiniKit.isInstalled()) {
+      console.warn("MiniKit is not installed. Please install it to use the app.");
+    }
+  </script>
+
+
+  <!-- Miniapp JS (dùng MiniKit) -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.8.1/dist/ethers.umd.min.js"></script>
+  <script src="miniapp.js"></script>
+
+  <script>
+
+    var container = document.querySelector("#unity-container");
+    var canvas = document.querySelector("#unity-canvas");
+    var loadingBar = document.querySelector("#unity-loading-bar");
+    var progressBarFull = document.querySelector("#unity-progress-bar-full");
+    var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+    var warningBanner = document.querySelector("#unity-warning");
+    #if SHOW_DIAGNOSTICS
+    var diagnostics_icon = document.getElementById("diagnostics-icon");
+    #endif
+
+    // Shows a temporary message banner/ribbon for a few seconds, or
+    // a permanent error message on top of the canvas if type=='error'.
+    // If type=='warning', a yellow highlight color is used.
+    // Modify or remove this function to customize the visually presented
+    // way that non-critical warnings and error messages are presented to the
+    // user.
+    function unityShowBanner(msg, type) {
+      function updateBannerVisibility() {
+        warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+      }
+      var div = document.createElement('div');
+      div.innerHTML = msg;
+      warningBanner.appendChild(div);
+      if (type == 'error') div.style = 'background: red; padding: 10px;';
+      else {
+        if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+        setTimeout(function () {
+          warningBanner.removeChild(div);
+          updateBannerVisibility();
+        }, 5000);
+      }
+      updateBannerVisibility();
+    }
+
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    var config = {
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+      #if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+      #endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+      #endif
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+      #endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+      #endif
+        streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: { { { JSON.stringify(PRODUCT_NAME) } } },
+    productVersion: { { { JSON.stringify(PRODUCT_VERSION) } } },
+    showBanner: unityShowBanner,
+      };
+
+    // By default, Unity keeps WebGL canvas render target size matched with
+    // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+    // Set this to false if you want to decouple this synchronization from
+    // happening inside the engine, and you would instead like to size up
+    // the canvas DOM size and WebGL render target sizes yourself.
+    // config.matchWebGLToCanvasSize = false;
+
+    // If you would like all file writes inside Unity Application.persistentDataPath
+    // directory to automatically persist so that the contents are remembered when
+    // the user revisits the site the next time, uncomment the following line:
+    // config.autoSyncPersistentDataPath = true;
+    // This autosyncing is currently not the default behavior to avoid regressing
+    // existing user projects that might rely on the earlier manual
+    // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+    // expected to change.
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      // Mobile device style: fill the whole browser client area with the game canvas:
+
+      var meta = document.createElement('meta');
+      meta.name = 'viewport';
+      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+      document.getElementsByTagName('head')[0].appendChild(meta);
+      container.className = "unity-mobile";
+      canvas.className = "unity-mobile";
+
+      // To lower canvas resolution on mobile devices to gain some
+      // performance, uncomment the following line:
+      // config.devicePixelRatio = 1;
+
+      #if SHOW_DIAGNOSTICS
+      // position the diagnostics icon in the corner on the canvas
+      diagnostics_icon.style.position = "fixed";
+      diagnostics_icon.style.bottom = "10px";
+      diagnostics_icon.style.right = "0px";
+      canvas.after(diagnostics_icon);
+      #endif
+
+    } else {
+      // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+
+      canvas.style.width = "{{{ WIDTH }}}px";
+      canvas.style.height = "{{{ HEIGHT }}}px";
+    }
+
+    #if BACKGROUND_FILENAME
+    canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
+    #endif
+    loadingBar.style.display = "block";
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        progressBarFull.style.width = 100 * progress + "%";
+        // Update custom progress bar
+        const customProgressBar = document.getElementById('custom-progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const percentage = Math.round(progress * 100);
+        
+        if (customProgressBar && progressText) {
+          customProgressBar.style.width = percentage + '%';
+          progressText.textContent = percentage + '%';
+        }
+      }).then((unityInstance) => {
+        loadingBar.style.display = "none";
+        #if SHOW_DIAGNOSTICS
+        diagnostics_icon.onclick = () => {
+          unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMemoryInfo);
+        };
+        #endif
+        fullscreenButton.onclick = () => {
+          unityInstance.SetFullscreen(1);
+        };
+      }).catch((message) => {
+        alert(message);
+      });
+    };
+
+    document.body.appendChild(script);
+
+  </script>
+</body>
+
+</html>
